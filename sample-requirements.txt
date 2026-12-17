@@ -1,0 +1,7 @@
+# comment line
+Django==3.2.0  # LTS pin
+requests[security] == 2.25.0
+PyYAML==5.3
+pywin32==306; sys_platform == "win32"
+flask>=2.0
+-r other.txt
