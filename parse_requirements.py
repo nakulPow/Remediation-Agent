@@ -1,6 +1,7 @@
 import argparse
 import re
 import requests
+from packaging.version import Version, InvalidVersion
 
 def parse_requirements(path):
 	skipped = []
@@ -57,7 +58,39 @@ def query_osv(pinned):
 		print(f"Connection Error: {e}")
 		raise SystemExit(1)
 
+def get_fixed_version(vuln_id, package_name, current_version):
+	try:
+		response = requests.get(f"https://api.osv.dev/v1/vulns/{vuln_id}", timeout=15)
+		response.raise_for_status()
+		data = response.json()
+		fixes = []
+		for affected_data in data.get("affected",[]):
+			pkg = affected_data["package"]
+			osv_name = pkg["name"].lower().replace("_", "-").replace(".", "-")
+			if pkg["ecosystem"] != "PyPI" or osv_name != package_name:
+				continue
+			for ranges in affected_data.get("ranges",[]):
+				if ranges.get("type") != "ECOSYSTEM":
+					continue
+				else:
+					
+					for evnt in ranges.get("events",[]):
+						if "fixed" in evnt:
+							fixes.append(evnt["fixed"])
+							
+		newer = []
+		
+		for f in fixes:
+			try:
+				if Version(f) > Version(current_version):
+					newer.append(f)
+			except InvalidVersion:
+				continue
+		return min(newer, key=Version) if newer else None
 
+	except requests.RequestException as e:
+		print(f"Connection Error: {e}")
+		raise SystemExit(1)
 
 if __name__ == "__main__":
 	parser = argparse.ArgumentParser(description="Read a file ignoring blanks and comments.")
@@ -70,7 +103,11 @@ if __name__ == "__main__":
 
 	findings = query_osv(pinned)
 	print(findings)
-	
+
+	for (package_name, current_version, ln, vulns) in findings:
+		for v in vulns:
+			fix = get_fixed_version(v, package_name, current_version)
+			print(package_name, current_version, v, fix)
 
 
 
