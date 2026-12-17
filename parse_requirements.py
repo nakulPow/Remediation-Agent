@@ -109,7 +109,7 @@ if __name__ == "__main__":
 		for v in vulns:
 			fix = get_fixed_version(v, package_name, current_version)
 			fixes.append(fix)
-		fixes.append(None)
+		
 		if None in fixes:
 			print("{0} {1} -> needs human review (no fix for some vulns)".format(package_name, current_version))	
 		else:
