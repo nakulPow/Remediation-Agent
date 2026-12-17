@@ -98,16 +98,20 @@ if __name__ == "__main__":
 	args = parser.parse_args()
 
 	skipped, pinned = parse_requirements(args.filepath)
-	print(skipped)
-	print(pinned)
 
+	if skipped:
+		print("Not checked (not pinned): ", skipped)
+	
 	findings = query_osv(pinned)
-	print(findings)
-
+	
 	for (package_name, current_version, ln, vulns) in findings:
+		fixes = []
 		for v in vulns:
 			fix = get_fixed_version(v, package_name, current_version)
-			print(package_name, current_version, v, fix)
-
-
-
+			fixes.append(fix)
+		fixes.append(None)
+		if None in fixes:
+			print("{0} {1} -> needs human review (no fix for some vulns)".format(package_name, current_version))	
+		else:
+			suggested_upgrade = max(fixes, key=Version)
+			print("{0} {1} -> {2} ({3} Vulns)".format(package_name, current_version, suggested_upgrade, len(fixes)))
