@@ -1,37 +1,5 @@
-import argparse
-import re
 import requests
 from packaging.version import Version, InvalidVersion
-
-def parse_requirements(path):
-	skipped = []
-	pinned = []
-	try:
-		with open(path, "r", encoding="utf-8") as file:
-			for ln_number, line in enumerate(file, start=1):
-				clean_line = line.strip()
-
-				if "#" in clean_line:
-					clean_line = clean_line.partition("#")[0].strip()
-					
-				if ";" in clean_line:
-					clean_line = clean_line.partition(";")[0].strip()	
-
-				
-
-				if not clean_line:
-					continue
-				elif "==" in clean_line:
-					version = clean_line.partition("==")
-					name = re.sub(r"\[.*","", version[0]).strip().lower().replace("_","-").replace(".","-")
-					pinned.append((name, version[2].strip(), ln_number))
-				else:
-					skipped.append(clean_line)
-
-		return skipped, pinned
-	except FileNotFoundError:
-		print(f"File not found: {path}")
-		raise SystemExit(1)
 
 def query_osv(pinned):
 	findings = []
@@ -91,27 +59,3 @@ def get_fixed_version(vuln_id, package_name, current_version):
 	except requests.RequestException as e:
 		print(f"Connection Error: {e}")
 		raise SystemExit(1)
-
-if __name__ == "__main__":
-	parser = argparse.ArgumentParser(description="Read a file ignoring blanks and comments.")
-	parser.add_argument("filepath", help="Path to the input file")
-	args = parser.parse_args()
-
-	skipped, pinned = parse_requirements(args.filepath)
-
-	if skipped:
-		print("Not checked (not pinned): ", skipped)
-	
-	findings = query_osv(pinned)
-	
-	for (package_name, current_version, ln, vulns) in findings:
-		fixes = []
-		for v in vulns:
-			fix = get_fixed_version(v, package_name, current_version)
-			fixes.append(fix)
-		
-		if None in fixes:
-			print("{0} {1} -> needs human review (no fix for some vulns)".format(package_name, current_version))	
-		else:
-			suggested_upgrade = max(fixes, key=Version)
-			print("{0} {1} -> {2} ({3} Vulns)".format(package_name, current_version, suggested_upgrade, len(fixes)))
