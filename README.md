@@ -1,9 +1,9 @@
 # Remediation-Agent
 
-Scans a Python requirements.txt for known vulnerabilities using the OSV.dev API.
+Status: Scanner working (parses pinned requirements, batch-checks OSV.dev, recommends the smallest safe upgrade per package). LLM tool-calling agent in progress.
 
 ## Usage
 ```
 pip install -r requirements.txt
-python remediation_agent.scan.py sample-requirements.txt
+python -m remediation_agent.scan sample-requirements.txt
 ```
