@@ -1,2 +1,4 @@
 requests
 packaging
+openai
+python-dotenv
