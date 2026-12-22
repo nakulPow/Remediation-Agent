@@ -84,7 +84,7 @@ TOOLS = [{
 	"function":
 	{
 		"name":"check_vulnerabilities", 
-		"description":"A function that returns vulnerability counts for the packages.",
+		"description":"Checks pinned PyPI packages against OSV.dev in one batch. Returns only the vulnerable packages with their vulnerability counts. Call this first.",
 		"parameters":{
 			"type": "object",
 			"properties": {
@@ -108,7 +108,7 @@ TOOLS = [{
 	"type":"function",
 	"function":{
 		"name":"recommend_upgrade",
-		"description":"Function takes in the name and current version and return the version that needs to be upgraded to along with vulnerability count if it has any fixes available, else it would add needs_human_review key for user to check.Also returns risk: 'major', 'minor' or 'patch', based on the size of the version change.",
+		"description":"Function takes in the name and current version and return the version that needs to be upgraded to along with vulnerability count if it has any fixes available, else it would add needs_human_review key for user to check. Also returns risk: 'major', 'minor' or 'patch', based on the size of the version change.",
 		"parameters":{
 			"type":"object",
 			"properties":{
@@ -138,15 +138,7 @@ if __name__ == "__main__":
 	
 	custom_pinned = ["{0}=={1}".format(pin[0],pin[1]) for pin in pinned]
 	custom_pinned = ", ".join(custom_pinned)
-	message = "Not checked (not pinned): {0}.Check these pinned packages and tell me what to upgrade: {1}".format(skipped, custom_pinned)
+	message = "Not checked (not pinned): {0}. Check these pinned packages and tell me what to upgrade: {1}".format(skipped, custom_pinned)
 
 	main(message)
-	# print(check_vulnerabilities([
-	# {"name": "django", "version": "3.2.0"},
-	# {"name": "requests", "version": "2.25.0"},
-	# {"name": "requests", "version": "2.33.0"},
-	# ]))
-	# print(recommend_upgrade("django", "3.2.0"))
-	# print(recommend_upgrade("requests", "2.33.0"))
-	# print(recommend_upgrade("Django", "3.2.0"))
 	
