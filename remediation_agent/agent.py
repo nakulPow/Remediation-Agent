@@ -1,8 +1,10 @@
+from remediation_agent.parser import parse_requirements
 from remediation_agent.osv import query_osv, get_fixed_version
 from packaging.version import Version
 from dotenv import load_dotenv
 from openai import OpenAI
 import json
+import argparse
 
 def check_vulnerabilities(packages):
 	upgrade_result = []
@@ -47,7 +49,13 @@ def ask(messages):
 
 	return client.chat.completions.create(model=MODEL, messages=messages, tools=TOOLS,reasoning_effort="none")
 
-def main():
+def main(message):
+	
+	messages = [
+	    {"role": "system", "content": "You are a dependency remediation agent. Check packages for vulnerabilities, then recommend the smallest safe upgrade for each vulnerable one. Use the risk field from recommend_upgrade. Any 'major' risk or needs_human_review must be flagged for human review."},
+	    {"role": "user", "content": message},
+	]
+
 	for rnd in range(10):
 		resp = ask(messages)
 		msg = resp.choices[0].message
@@ -112,23 +120,27 @@ TOOLS = [{
 	}
 }]
 
-
-
 load_dotenv()
 client = OpenAI()
 MODEL = "gpt-5.6-terra"
 
 FUNCS = {"check_vulnerabilities": check_vulnerabilities, "recommend_upgrade": recommend_upgrade}
 
-messages = [
-    {"role": "system", "content": "You are a dependency remediation agent. Check packages for vulnerabilities, then recommend the smallest safe upgrade for each vulnerable one. Use the risk field from recommend_upgrade. Any 'major' risk or needs_human_review must be flagged for human review."},
-    {"role": "user", "content": "Check these pinned packages and tell me what to upgrade: django==3.2.0, requests==2.25.0, requests==2.33.0"},
-]
-
 
 
 if __name__ == "__main__":
-	main()
+	parser = argparse.ArgumentParser(description="Read a file ignoring blanks and comments.")
+	parser.add_argument("filepath", help="Path to the input file")
+	args = parser.parse_args()
+
+	
+	skipped, pinned = parse_requirements(args.filepath)
+	
+	custom_pinned = ["{0}=={1}".format(pin[0],pin[1]) for pin in pinned]
+	custom_pinned = ", ".join(custom_pinned)
+	message = "Not checked (not pinned): {0}.Check these pinned packages and tell me what to upgrade: {1}".format(skipped, custom_pinned)
+
+	main(message)
 	# print(check_vulnerabilities([
 	# {"name": "django", "version": "3.2.0"},
 	# {"name": "requests", "version": "2.25.0"},
