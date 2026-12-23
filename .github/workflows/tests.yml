@@ -1,0 +1,14 @@
+name: tests
+on: [push, pull_request]          # run on every push and PR
+jobs:
+  test:
+    runs-on: ubuntu-latest        # a fresh Linux machine
+    steps:
+      - uses: actions/checkout@v4             # get your code
+      - uses: actions/setup-python@v5         # install Python
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt  # install your dependencies
+      - run: python -m pytest                 # run the tests
+    env:
+      OPENAI_API_KEY: test-dummy

@@ -45,7 +45,7 @@ def recommend_upgrade(name, version):
 		
 		return {"name":name, "current":version, "upgrade_to":suggested_upgrade, "vuln_count":len(fixes), "risk":risk}
 
-def ask(messages):
+def ask(client,messages):
 
 	return client.chat.completions.create(model=MODEL, messages=messages, tools=TOOLS,reasoning_effort="none")
 
@@ -56,8 +56,10 @@ def main(message):
 	    {"role": "user", "content": message},
 	]
 
+	client = OpenAI()
+
 	for rnd in range(10):
-		resp = ask(messages)
+		resp = ask(client,messages)
 		msg = resp.choices[0].message
 		messages.append(msg)
 
@@ -121,7 +123,6 @@ TOOLS = [{
 }]
 
 load_dotenv()
-client = OpenAI()
 MODEL = "gpt-5.6-terra"
 
 FUNCS = {"check_vulnerabilities": check_vulnerabilities, "recommend_upgrade": recommend_upgrade}
