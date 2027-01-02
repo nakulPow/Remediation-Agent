@@ -49,7 +49,7 @@ def test_line_numbers_count_comments_and_blanks(tmp_path):
 	assert pinned == [("django", "3.2.0", 3)]
 	assert skipped == []
 
-def test_doesntendswith_number_is_stripped(tmp_path):
+def test_wildcard_version_is_skipped(tmp_path):
 	tmp_fl_path = tmp_path/"sample_requirements.txt"
 	tmp_fl_path.write_text("django==3.2.*\n")
 	skipped,pinned = parse_requirements(tmp_fl_path)
@@ -65,7 +65,7 @@ def test_extra_equals_is_skipped(tmp_path):
 	assert pinned == []
 	assert skipped == ["django===3.2.0"]
 
-def test_specs_len_more_than_one_is_stripped(tmp_path):
+def test_specs_len_more_than_one_is_skipped(tmp_path):
 	tmp_fl_path = tmp_path/"sample_requirements.txt"
 	tmp_fl_path.write_text("django==3.2.0,<4\n")
 	skipped,pinned = parse_requirements(tmp_fl_path)
@@ -73,7 +73,7 @@ def test_specs_len_more_than_one_is_stripped(tmp_path):
 	assert pinned == []
 	assert skipped == ["django==3.2.0,<4"]
 
-def test_hash_exists_inline_is_stripped(tmp_path):
+def test_hash_exists_inline_is_skipped(tmp_path):
 	tmp_fl_path = tmp_path/"sample_requirements.txt"
 	tmp_fl_path.write_text("requests==2.25.0 --hash=sha256:abc\n")
 	skipped,pinned = parse_requirements(tmp_fl_path)
@@ -81,7 +81,7 @@ def test_hash_exists_inline_is_stripped(tmp_path):
 	assert pinned == []
 	assert skipped == ["requests==2.25.0 --hash=sha256:abc"]
 
-def test_bare_string_is_stripped(tmp_path):
+def test_bare_string_is_skipped(tmp_path):
 	tmp_fl_path = tmp_path/"sample_requirements.txt"
 	tmp_fl_path.write_text("flask\n")
 	skipped,pinned = parse_requirements(tmp_fl_path)

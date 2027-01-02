@@ -13,9 +13,4 @@ def rewrite_pins(text, upgrades):
 				raise ValueError(f"line {line_number}: expected =={old}")
 			lines[line_number-1] = new_line
 
-		# 1. build the pattern (the port example, with == instead of port=)
-		# 2. new_line, count = re.subn(...)
-		# 3. if count isn't 1, raise ValueError
-		# 4. put new_line back into lines at the same position
-
 	return "".join(lines)
